@@ -1,0 +1,42 @@
+{
+  "telegram": {
+    "botToken": "PASTE_YOUR_TELEGRAM_BOT_TOKEN_HERE",
+    "allowFrom": [],
+    "speakerTokens": {
+      "antigravity": "",
+      "codex": "",
+      "claude": ""
+    }
+  },
+  "zaloBotToken": "PASTE_YOUR_ZALO_BOT_TOKEN_HERE",
+  "allowFrom": [],
+  "timeoutSeconds": 300,
+  "agents": {
+    "antigravity": {
+      "command": "agy",
+      "args": [
+        "-p",
+        "{prompt}"
+      ],
+      "stdin": false
+    },
+    "codex": {
+      "command": "codex",
+      "args": [
+        "exec",
+        "--skip-git-repo-check",
+        "--color",
+        "never",
+        "-"
+      ],
+      "stdin": true
+    },
+    "claude": {
+      "command": "claude",
+      "args": [
+        "-p"
+      ],
+      "stdin": true
+    }
+  }
+}
