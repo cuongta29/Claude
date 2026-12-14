@@ -100,3 +100,55 @@ test('local chat page streams all seven turns', async () => {
     server.close();
   }
 });
+
+test('telegram: group trigger rules', () => {
+  const { councilText } = require('../src/telegram');
+  const g = (text, extra = {}) => councilText({ text, chatType: 'supergroup', ...extra }, 'MyCouncilBot');
+  assert.strictEqual(g('/council Chọn database'), 'Chọn database');
+  assert.strictEqual(g('/council@MyCouncilBot Pick X'), 'Pick X');
+  assert.strictEqual(g('/council@OtherBot Pick X'), null);
+  assert.strictEqual(g('@MyCouncilBot Pick Y'), 'Pick Y');
+  assert.strictEqual(g('just chatting'), null);
+  assert.strictEqual(g('follow-up', { replyToBot: true }), 'follow-up');
+  assert.strictEqual(g('/status'), '/status');
+  assert.strictEqual(g('/council'), '');
+  assert.strictEqual(councilText({ text: 'Private problem', chatType: 'private' }, 'MyCouncilBot'), 'Private problem');
+});
+
+test('telegram: polls with offset, and each AI can post through its own bot', async () => {
+  const { TelegramBot, councilText } = require('../src/telegram');
+  const calls = [];
+  const queue = [[
+    { update_id: 10, message: { message_id: 1, chat: { id: -100, type: 'supergroup' }, from: { id: 7, first_name: 'Cuong' }, text: '/council Pick a stack' } },
+    { update_id: 11, message: { message_id: 2, chat: { id: -100, type: 'supergroup' }, from: { id: 8, first_name: 'Other' }, text: 'hello all' } },
+  ]];
+  const fakeFetch = (token) => async (url, opts) => {
+    const method = url.split('/').pop();
+    const body = JSON.parse(opts.body);
+    calls.push({ token, method, body });
+    const result = method === 'getMe' ? { id: 99, username: 'MyCouncilBot' } : method === 'getUpdates' ? queue.shift() || [] : true;
+    return { json: async () => ({ ok: true, result }) };
+  };
+  const main = new TelegramBot('MAIN', { fetchImpl: fakeFetch('MAIN') });
+  await main.getMe();
+  const msgs = await main.getUpdates(0);
+  assert.strictEqual(msgs.length, 2);
+  await main.getUpdates(0);
+  assert.strictEqual(calls.filter((c) => c.method === 'getUpdates')[1].body.offset, 12);
+
+  const speakers = {
+    Antigravity: new TelegramBot('AG', { fetchImpl: fakeFetch('AG') }),
+    Codex: new TelegramBot('CX', { fetchImpl: fakeFetch('CX') }),
+  };
+  const agents = { antigravity: makeEchoAgent('Antigravity'), codex: makeEchoAgent('Codex'), claude: makeEchoAgent('Claude') };
+  const handle = createHandler({
+    bot: main, agents, allowFrom: ['7'], platform: 'Telegram', speakers, log: () => {},
+    toText: (m) => councilText(m, 'MyCouncilBot'),
+  });
+  for (const m of msgs) await handle(m);
+  const sends = calls.filter((c) => c.method === 'sendMessage');
+  assert.strictEqual(sends.length, 8); // intro + 7 turns; 'hello all' ignored
+  assert.deepStrictEqual(sends.map((s) => s.token), ['MAIN', 'AG', 'CX', 'AG', 'CX', 'AG', 'CX', 'MAIN']);
+  assert.ok(sends.every((s) => s.body.chat_id === -100));
+  assert.match(sends[7].body.text, /CLAUDE · FINAL RESULT/);
+});

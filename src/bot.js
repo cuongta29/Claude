@@ -19,7 +19,16 @@ const HELP = [
   'Commands: /help, /status',
 ].join('\n');
 
-function createHandler({ bot, agents, allowFrom, log = console.log }) {
+// Shared by the Zalo and Telegram bots.
+//   platform    name shown in the "your id" reply
+//   toText      turns an incoming message into the text addressed to the
+//               council, or null when the message isn't for it
+//   speakers    optional { Antigravity: bot, Codex: bot, Claude: bot } so each
+//               AI posts under its own bot name; others post as the main bot
+function createHandler({
+  bot, agents, allowFrom, log = console.log,
+  platform = 'Zalo', toText = (m) => m.text, speakers = {}, help = HELP,
+}) {
   let busy = null; // the problem being debated, if any
   const seen = new Set();
 
@@ -28,25 +37,28 @@ function createHandler({ bot, agents, allowFrom, log = console.log }) {
     if (msg.messageId) seen.add(msg.messageId);
     if (msg.isBot) return;
 
-    const text = msg.text.trim();
+    const raw = toText(msg);
+    if (raw == null) return;
+    const text = raw.trim();
     if (!allowFrom.includes(String(msg.fromId))) {
       log(`Ignored message from ${msg.fromName} (id ${msg.fromId}).`);
       await bot.sendMessage(
         msg.chatId,
-        `This council is private. Your Zalo id is ${msg.fromId}. ` +
+        `This council is private. Your ${platform} id is ${msg.fromId}. ` +
           'The owner can add it to "allowFrom" in config.json.\n' +
-          `Hội đồng này là riêng tư. Zalo id của bạn là ${msg.fromId}.`,
+          `Hội đồng này là riêng tư. ${platform} id của bạn là ${msg.fromId}.`,
       );
       return;
     }
 
-    if (/^\/(start|help)\b/i.test(text)) return bot.sendMessage(msg.chatId, HELP);
+    if (/^\/(start|help)\b/i.test(text)) return bot.sendMessage(msg.chatId, help);
     if (/^\/status\b/i.test(text)) {
       return bot.sendMessage(
         msg.chatId,
         busy ? `Debating: ${busy.slice(0, 200)}` : 'Idle. Send a problem. / Đang rảnh.',
       );
     }
+    if (!text) return bot.sendMessage(msg.chatId, help);
     if (busy) {
       return bot.sendMessage(
         msg.chatId,
@@ -65,7 +77,8 @@ function createHandler({ bot, agents, allowFrom, log = console.log }) {
     try {
       await runCouncil(text, agents, async (stage, speaker, turnText) => {
         log(`  ${stage} from ${speaker}`);
-        await bot.sendMessage(msg.chatId, formatTurn(stage, speaker, turnText));
+        const via = speakers[speaker] || bot;
+        await via.sendMessage(msg.chatId, formatTurn(stage, speaker, turnText));
       });
     } catch (err) {
       await bot.sendMessage(msg.chatId, `Council error: ${err.message}`);
@@ -79,7 +92,7 @@ function createHandler({ bot, agents, allowFrom, log = console.log }) {
 
 async function main() {
   const cfg = loadConfig();
-  if (!cfg.zaloBotToken) {
+  if (!cfg.zaloBotToken || /PASTE/.test(cfg.zaloBotToken)) {
     console.error('No Zalo bot token. Put "zaloBotToken" in config.json (see config.example.json).');
     process.exit(1);
   }
@@ -107,4 +120,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { createHandler };
+module.exports = { createHandler, HELP };

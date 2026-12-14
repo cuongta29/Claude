@@ -1,4 +1,4 @@
-# AI Council on Zalo / Hội đồng AI trên Zalo
+# AI Council / Hội đồng AI (Telegram, Zalo, local chat page)
 
 Send a problem to your Zalo bot. Two AI critics debate it and Claude, as chair, gives you the final result to review.
 
@@ -12,6 +12,20 @@ Every turn appears in the Zalo chat, labeled 🟦 Antigravity, 🟩 Codex and �
 The script runs on your PC and drives each AI through its own command-line tool (`agy`, `codex`, `claude`), so it uses the subscriptions you are already signed in with. No API keys are needed. It talks to Zalo through the **official Zalo Bot API** with long polling, so it needs no public server and carries no account-ban risk.
 
 > Zalo's bot platform does not reliably let bots join groups or read each other's messages, so one bot speaks for the whole council. If your bot can be added to a group, the council works there too.
+
+## Telegram group / Nhóm Telegram
+
+1. **Token:** open `config.json` in `C:\New folder\ai-council` (copy it from `config.example.json` if it doesn't exist) and put your bot token in `"telegram": { "botToken": "..." }`. Never share the token in chat.
+2. **Start the bot:** double-click **`AI Council Telegram.cmd`** (or run `npm run telegram`). It prints `Connected as Telegram bot @YourBot`.
+3. **Add the bot to your group:** in Telegram open the group → group name → **Add members** → search `@YourBot` → **Add**.
+4. **Allow yourself:** in the group send `/council hello`. The bot replies with your Telegram id. Put it in `"telegram": { "allowFrom": ["123456789"] }`, close the bot window and start it again.
+5. **Use it:** in the group send `/council <your problem>` (or `@YourBot <problem>`, or reply to one of the bot's messages). All seven turns are posted in the group. In a private chat with the bot, any message works.
+
+This works with Telegram's default privacy mode, so you don't need to change anything in BotFather.
+
+**Optional, one bot per AI:** to make Antigravity, Codex and Claude post under their own names, create three more bots with @BotFather (`/newbot`), put their tokens in `"speakerTokens"`, and add those bots to the group too. The main bot still listens for `/council`.
+
+---
 
 ## Dùng ngay, không cần Zalo / Use it now, no Zalo bot needed
 
@@ -67,7 +81,8 @@ Commands in Zalo: `/help`, `/status`.
 ## Other commands / Lệnh khác
 
 ```bat
-npm run web    :: local chat page
+npm run web       :: local chat page
+npm run telegram  :: Telegram bot
 npm run chat   :: interactive terminal
 npm run ask -- "Should we move our app from Firebase to Supabase?"
 npm run demo   :: runs the flow with stand-in agents, no AI calls

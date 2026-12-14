@@ -4,6 +4,7 @@
 const { loadConfig } = require('./config');
 const { buildAgents } = require('./agents');
 const { ZaloBot } = require('./zalo');
+const { TelegramBot } = require('./telegram');
 
 async function main() {
   const cfg = loadConfig();
@@ -19,8 +20,21 @@ async function main() {
       console.log(`NOT working: ${err.message}`);
     }
   }
+  process.stdout.write('Telegram bot … ');
+  const tgToken = process.env.TELEGRAM_BOT_TOKEN || cfg.telegram?.botToken;
+  if (!tgToken || /PASTE/.test(tgToken)) {
+    console.log('no token in config.json yet');
+  } else {
+    try {
+      const me = await new TelegramBot(tgToken).getMe();
+      console.log(`works (@${me.username})`);
+    } catch (err) {
+      ok = false;
+      console.log(`NOT working: ${err.message}`);
+    }
+  }
   process.stdout.write('Zalo bot     … ');
-  if (!cfg.zaloBotToken) {
+  if (!cfg.zaloBotToken || /PASTE/.test(cfg.zaloBotToken)) {
     console.log('no token in config.json yet');
   } else {
     try {

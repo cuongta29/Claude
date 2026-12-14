@@ -1,7 +1,7 @@
 {
   "name": "ai-council-zalo",
   "version": "0.1.0",
-  "description": "Zalo bot where Antigravity and Codex debate your problem and Claude, as chair, synthesizes the result.",
+  "description": "AI council: Antigravity and Codex debate your problem and Claude, as chair, synthesizes the result. Runs on Telegram, Zalo or a local chat page.",
   "private": true,
   "license": "MIT",
   "engines": {
@@ -9,6 +9,7 @@
   },
   "scripts": {
     "web": "node src/web.js",
+    "telegram": "node src/telegram.js",
     "chat": "node src/chat.js",
     "start": "node src/bot.js",
     "ask": "node src/ask.js",
