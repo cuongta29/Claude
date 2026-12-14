@@ -18,10 +18,11 @@ The script runs on your PC and drives each AI through its own command-line tool 
 1. **Token:** open `config.json` in `C:\New folder\ai-council` (copy it from `config.example.json` if it doesn't exist) and put your bot token in `"telegram": { "botToken": "..." }`. Never share the token in chat.
 2. **Start the bot:** double-click **`AI Council Telegram.cmd`** (or run `npm run telegram`). It prints `Connected as Telegram bot @YourBot`.
 3. **Add the bot to your group:** in Telegram open the group → group name → **Add members** → search `@YourBot` → **Add**.
-4. **Allow yourself:** in the group send `/council hello`. The bot replies with your Telegram id. Put it in `"telegram": { "allowFrom": ["123456789"] }`, close the bot window and start it again.
-5. **Use it:** in the group send `/council <your problem>` (or `@YourBot <problem>`, or reply to one of the bot's messages). All seven turns are posted in the group. In a private chat with the bot, any message works.
+4. **Let the bot read plain messages:** in Telegram open @BotFather → `/setprivacy` → choose your bot → **Disable**. Then remove the bot from the group and add it again (or make it a group admin instead).
+5. **Allow yourself:** in the group send `/council hello`. The bot replies with your Telegram id. Put it in `"telegram": { "allowFrom": ["123456789"] }`, close the bot window and start it again.
+6. **Use it:** just send your problem in the group. Every message from you starts a debate and all seven turns are posted there. Messages from other people are ignored. (`/council <problem>`, `@YourBot <problem>` and replies to the bot also work, even with privacy mode on. Set `"requireCommand": true` under `"telegram"` to react only to those.)
 
-This works with Telegram's default privacy mode, so you don't need to change anything in BotFather.
+**Start with Windows / Tự chạy cùng Windows:** double-click **`install-autostart.cmd`** once. The bot then starts minimized every time you sign in, and restarts by itself if it stops. `uninstall-autostart.cmd` turns this off. Don't run `AI Council Telegram.cmd` at the same time, because two copies of one bot conflict.
 
 **Optional, one bot per AI:** to make Antigravity, Codex and Claude post under their own names, create three more bots with @BotFather (`/newbot`), put their tokens in `"speakerTokens"`, and add those bots to the group too. The main bot still listens for `/council`.
 

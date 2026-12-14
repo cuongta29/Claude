@@ -108,7 +108,8 @@ test('telegram: group trigger rules', () => {
   assert.strictEqual(g('/council@MyCouncilBot Pick X'), 'Pick X');
   assert.strictEqual(g('/council@OtherBot Pick X'), null);
   assert.strictEqual(g('@MyCouncilBot Pick Y'), 'Pick Y');
-  assert.strictEqual(g('just chatting'), null);
+  assert.strictEqual(g('just chatting'), 'just chatting'); // no prefix needed by default
+  assert.strictEqual(councilText({ text: 'just chatting', chatType: 'group' }, 'MyCouncilBot', { requireCommand: true }), null);
   assert.strictEqual(g('follow-up', { replyToBot: true }), 'follow-up');
   assert.strictEqual(g('/status'), '/status');
   assert.strictEqual(g('/council'), '');
@@ -119,7 +120,7 @@ test('telegram: polls with offset, and each AI can post through its own bot', as
   const { TelegramBot, councilText } = require('../src/telegram');
   const calls = [];
   const queue = [[
-    { update_id: 10, message: { message_id: 1, chat: { id: -100, type: 'supergroup' }, from: { id: 7, first_name: 'Cuong' }, text: '/council Pick a stack' } },
+    { update_id: 10, message: { message_id: 1, chat: { id: -100, type: 'supergroup' }, from: { id: 7, first_name: 'Cuong' }, text: 'Pick a stack' } },
     { update_id: 11, message: { message_id: 2, chat: { id: -100, type: 'supergroup' }, from: { id: 8, first_name: 'Other' }, text: 'hello all' } },
   ]];
   const fakeFetch = (token) => async (url, opts) => {
@@ -143,7 +144,7 @@ test('telegram: polls with offset, and each AI can post through its own bot', as
   const agents = { antigravity: makeEchoAgent('Antigravity'), codex: makeEchoAgent('Codex'), claude: makeEchoAgent('Claude') };
   const handle = createHandler({
     bot: main, agents, allowFrom: ['7'], platform: 'Telegram', speakers, log: () => {},
-    toText: (m) => councilText(m, 'MyCouncilBot'),
+    toText: require('../src/telegram').makeFilter(['7'], 'MyCouncilBot'),
   });
   for (const m of msgs) await handle(m);
   const sends = calls.filter((c) => c.method === 'sendMessage');
@@ -151,4 +152,12 @@ test('telegram: polls with offset, and each AI can post through its own bot', as
   assert.deepStrictEqual(sends.map((s) => s.token), ['MAIN', 'AG', 'CX', 'AG', 'CX', 'AG', 'CX', 'MAIN']);
   assert.ok(sends.every((s) => s.body.chat_id === -100));
   assert.match(sends[7].body.text, /CLAUDE · FINAL RESULT/);
+});
+
+test('telegram: strangers chatting in the group are ignored silently', () => {
+  const { makeFilter } = require('../src/telegram');
+  const f = makeFilter(['7'], 'MyCouncilBot');
+  assert.strictEqual(f({ fromId: 8, text: 'hello all', chatType: 'group' }), null);
+  assert.strictEqual(f({ fromId: 8, text: '/council hi', chatType: 'group' }), 'hi'); // gets the "your id" reply
+  assert.strictEqual(f({ fromId: 7, text: 'Pick a DB', chatType: 'group' }), 'Pick a DB');
 });

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Telegram bot for the AI council. Works in a group or a private chat.
 //
-// In a group, start a debate with any of:
+// In a group, any message from someone in allowFrom starts a debate. For the
+// bot to see plain group messages, turn privacy mode off in @BotFather
+// (/setprivacy, Disable) or make the bot a group admin. These always work,
+// even with privacy mode on:
 //   /council <problem>
 //   @YourBot <problem>
 //   a reply to one of the bot's messages
-// These work with Telegram's default privacy mode, so no BotFather changes
-// are needed. In a private chat with the bot, any message is a problem.
+// Set "requireCommand": true under "telegram" to only react to those.
 //
 // Optional: give each AI its own bot (speakerTokens in config.json) and add
 // those bots to the group too, so Antigravity, Codex and Claude each post
@@ -94,7 +96,9 @@ class TelegramBot {
 }
 
 // Returns the text meant for the council, or null if the message isn't for it.
-function councilText(msg, botUsername) {
+// With requireCommand false (the default), any plain message in the group
+// starts a debate; the handler still ignores people not in allowFrom.
+function councilText(msg, botUsername, { requireCommand = false } = {}) {
   const text = msg.text.trim();
   const name = (botUsername || '').toLowerCase();
   // /council, /help, /status, also in the /command@BotName form
@@ -112,14 +116,29 @@ function councilText(msg, botUsername) {
     if (mention.test(text)) return text.replace(mention, '').trim();
   }
   if (msg.replyToBot) return text;
+  if (!requireCommand) return text;
   return null;
+}
+
+// Plain group messages from people not in allowFrom are ignored silently,
+// so the bot doesn't answer everyone's chatter with "this council is private".
+function isAddressed(msg, botUsername) {
+  return msg.chatType === 'private' || msg.replyToBot || /^\//.test(msg.text.trim()) ||
+    (!!botUsername && new RegExp(`@${botUsername}\\b`, 'i').test(msg.text));
+}
+
+function makeFilter(allowFrom, botUsername, opts) {
+  return (m) => {
+    if (!allowFrom.includes(String(m.fromId)) && !isAddressed(m, botUsername)) return null;
+    return councilText(m, botUsername, opts);
+  };
 }
 
 const HELP = [
   'AI Council / Hội đồng AI',
   '',
-  'Start a debate / Bắt đầu tranh luận:',
-  '  /council <your problem / vấn đề của bạn>',
+  'Just send your problem as a message. / Chỉ cần gửi vấn đề của bạn.',
+  '(/council <problem> also works / cũng được.)',
   '',
   'Antigravity and Codex each critique it, rebut each other once, and conclude.',
   'Claude (chair) then synthesizes the final result for you to review.',
@@ -171,7 +190,7 @@ async function main() {
     platform: 'Telegram',
     help: HELP,
     speakers,
-    toText: (m) => councilText(m, me.username),
+    toText: makeFilter(allowFrom, me.username, { requireCommand: !!tg.requireCommand }),
   });
 
   console.log('Waiting for messages. Press Ctrl+C to stop.');
@@ -188,4 +207,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { TelegramBot, councilText, splitText };
+module.exports = { TelegramBot, councilText, isAddressed, makeFilter, splitText };
