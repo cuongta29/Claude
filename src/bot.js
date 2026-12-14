@@ -13,8 +13,8 @@ const HELP = [
   'Send me a problem. Antigravity and Codex each critique it, rebut each other once,',
   'and give their conclusions. Claude (chair) then synthesizes the final result for you.',
   '',
-  'Gửi cho tôi một vấn đề. Antigravity và Codex sẽ phản biện, bác bỏ nhau đúng một lượt,',
-  'rồi đưa ra kết luận. Claude (chủ tọa) tổng hợp kết quả cuối cùng để bạn xem xét.',
+  'Sếp gửi em một vấn đề nhé. Antigravity và Codex sẽ phản biện, bác bỏ nhau đúng một lượt,',
+  'rồi đưa ra kết luận. Claude (chủ tọa) tổng hợp kết quả cuối cùng để sếp xem xét.',
   '',
   'Commands: /help, /status',
 ].join('\n');

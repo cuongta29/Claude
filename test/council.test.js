@@ -161,3 +161,15 @@ test('telegram: strangers chatting in the group are ignored silently', () => {
   assert.strictEqual(f({ fromId: 8, text: '/council hi', chatType: 'group' }), 'hi'); // gets the "your id" reply
   assert.strictEqual(f({ fromId: 7, text: 'Pick a DB', chatType: 'group' }), 'Pick a DB');
 });
+
+test('agents are told to call the user "sếp" and themselves "em"', async () => {
+  const council = require('../src/council');
+  const prompts = [];
+  const rec = (name) => ({ name, ask: async (p) => { prompts.push(p); return 'x'; } });
+  await council.runCouncil('Vấn đề', { antigravity: rec('Antigravity'), codex: rec('Codex'), claude: rec('Claude') });
+  assert.strictEqual(prompts.length, 7);
+  for (const p of prompts) assert.match(p, /"sếp".*"em"/);
+  council.setAddressing('Call the user Anh.');
+  assert.match(council.critiquePrompt('Codex', 'x'), /Call the user Anh\./);
+  council.setAddressing(undefined);
+});

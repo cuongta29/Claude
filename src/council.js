@@ -6,6 +6,16 @@
 //   3. Each gives its own conclusion.
 //   4. Claude synthesizes both sides into one result for the user to review.
 
+// How the agents speak to the user. Override with "addressing" in config.json.
+const DEFAULT_ADDRESSING =
+  'The user is your boss. In Vietnamese, always address the user as "sếp" and refer to yourself as "em" ' +
+  '(for example "Thưa sếp, em thấy..."); never call the user "bạn" and never call yourself "tôi" or "mình". ' +
+  'In English, address the user as "boss".';
+let ADDRESSING = DEFAULT_ADDRESSING;
+function setAddressing(text) {
+  ADDRESSING = text == null ? DEFAULT_ADDRESSING : String(text);
+}
+
 const LANGUAGE_RULE =
   'Reply in the same language the problem is written in (Vietnamese or English). ' +
   'Plain text only, no Markdown tables. Keep it under 250 words.';
@@ -16,6 +26,7 @@ function critiquePrompt(name, problem) {
     'Give your critique of the problem below: the key issues, risks, weak assumptions,',
     'and what a good answer must get right. Be specific and direct.',
     LANGUAGE_RULE,
+    ADDRESSING,
     '',
     'PROBLEM:',
     problem,
@@ -28,6 +39,7 @@ function rebuttalPrompt(name, otherName, problem, own, other) {
     `Rebut ${otherName}'s critique: say where it is wrong, weak or missing something,`,
     'and concede any point it gets right. Do not repeat your own critique.',
     LANGUAGE_RULE,
+    ADDRESSING,
     '',
     'PROBLEM:',
     problem,
@@ -45,6 +57,7 @@ function conclusionPrompt(name, otherName, problem, t) {
     `You are ${name} on an AI council. The debate is over. Give your own final conclusion`,
     'on the problem: your recommended answer and the reasons, taking the rebuttals into account.',
     LANGUAGE_RULE,
+    ADDRESSING,
     '',
     'PROBLEM:',
     problem,
@@ -69,6 +82,7 @@ function synthesisPrompt(problem, r) {
     '- the final recommendation,',
     '- open questions the user should decide.',
     'You may overrule either of them. Reply in the same language as the problem.',
+    ADDRESSING,
     'Plain text only, no Markdown tables. Keep it under 400 words.',
     '',
     'PROBLEM:',
@@ -146,4 +160,4 @@ async function runCouncil(problem, agents, onTurn = async () => {}) {
   return r;
 }
 
-module.exports = { runCouncil, critiquePrompt, rebuttalPrompt, conclusionPrompt, synthesisPrompt };
+module.exports = { runCouncil, setAddressing, DEFAULT_ADDRESSING, critiquePrompt, rebuttalPrompt, conclusionPrompt, synthesisPrompt };

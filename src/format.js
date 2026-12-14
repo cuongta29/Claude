@@ -12,7 +12,7 @@ function formatTurn(stage, speaker, text) {
   const header = `${icon} ${speaker.toUpperCase()} · ${STAGE_LABELS[stage] || stage}`;
   const footer =
     stage === 'synthesis'
-      ? '\n\n— Claude (chair). Please review. / Mời bạn xem xét.'
+      ? '\n\n— Claude (chair). Please review. / Mời sếp xem xét.'
       : '';
   return `${header}\n\n${text}${footer}`;
 }

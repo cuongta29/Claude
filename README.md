@@ -101,6 +101,6 @@ npm test
 
 ## Customizing / Tùy chỉnh
 
-In `config.json` you can change each tool's `command` and `args` (`{prompt}` is replaced with the prompt; `"stdin": true` sends it on standard input instead), add `--model` flags, or raise `timeoutSeconds`. The debate prompts are in `src/council.js`.
+In `config.json`, `"addressing"` changes how the AIs speak to you (by default they call you "sếp" and themselves "em"). You can also change each tool's `command` and `args` (`{prompt}` is replaced with the prompt; `"stdin": true` sends it on standard input instead), add `--model` flags, or raise `timeoutSeconds`. The debate prompts are in `src/council.js`.
 
 Codex runs with its default read-only sandbox and every AI runs in an empty temporary folder, so none of them can change your files.

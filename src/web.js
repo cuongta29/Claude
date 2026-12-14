@@ -41,7 +41,7 @@ const PAGE = `<!DOCTYPE html>
   <div id="log"></div>
 </main>
 <form id="f"><div class="row">
-  <textarea id="q" placeholder="Nhập vấn đề của bạn… / Describe your problem… (Ctrl+Enter to send)" required></textarea>
+  <textarea id="q" placeholder="Sếp nhập vấn đề… / Describe your problem… (Ctrl+Enter to send)" required></textarea>
   <button id="b">Gửi / Send</button>
 </div></form>
 <script>
@@ -63,7 +63,7 @@ q.addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) documen
 document.getElementById('f').onsubmit = e => {
   e.preventDefault();
   const problem = q.value.trim(); if (!problem) return;
-  add('you', 'Bạn / You', problem); q.value = ''; b.disabled = true; count = 0;
+  add('you', 'Sếp / Boss', problem); q.value = ''; b.disabled = true; count = 0;
   setStatus('Antigravity và Codex đang phản biện… / critiquing…');
   const es = new EventSource('/council?problem=' + encodeURIComponent(problem));
   es.addEventListener('turn', ev => {

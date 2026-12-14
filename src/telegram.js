@@ -137,13 +137,13 @@ function makeFilter(allowFrom, botUsername, opts) {
 const HELP = [
   'AI Council / Hội đồng AI',
   '',
-  'Just send your problem as a message. / Chỉ cần gửi vấn đề của bạn.',
+  'Just send your problem as a message. / Sếp chỉ cần gửi vấn đề cho em.',
   '(/council <problem> also works / cũng được.)',
   '',
   'Antigravity and Codex each critique it, rebut each other once, and conclude.',
   'Claude (chair) then synthesizes the final result for you to review.',
   'Antigravity và Codex phản biện, bác bỏ nhau đúng một lượt, rồi kết luận.',
-  'Claude (chủ tọa) tổng hợp kết quả cuối cùng để bạn xem xét.',
+  'Claude (chủ tọa) tổng hợp kết quả cuối cùng để sếp xem xét.',
   '',
   'Commands: /council, /status, /help',
 ].join('\n');

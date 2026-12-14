@@ -11,6 +11,7 @@ function loadConfig() {
   if (process.env.ZALO_BOT_TOKEN) cfg.zaloBotToken = process.env.ZALO_BOT_TOKEN;
   if (process.env.COUNCIL_MOCK === '1') cfg.mock = true;
   cfg.allowFrom = (cfg.allowFrom || []).map(String);
+  require('./council').setAddressing(cfg.addressing);
   return cfg;
 }
 
