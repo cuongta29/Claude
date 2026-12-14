@@ -79,3 +79,24 @@ test('bot ignores strangers and runs the council for the owner', async () => {
   await handle({ chatId: 'c', fromId: 'me', text: 'Choose a stack', messageId: '2' });
   assert.strictEqual(sent.length, 8); // duplicate update ignored
 });
+
+test('local chat page streams all seven turns', async () => {
+  const { createServer } = require('../src/web');
+  const agents = { antigravity: makeEchoAgent('Antigravity'), codex: makeEchoAgent('Codex'), claude: makeEchoAgent('Claude') };
+  const server = createServer(agents).listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    assert.match(await (await fetch(base + '/')).text(), /Hội đồng AI/);
+    const body = await (await fetch(base + '/council?problem=' + encodeURIComponent('Chọn cơ sở dữ liệu'))).text();
+    const turns = [...body.matchAll(/event: turn\ndata: (.*)/g)].map((m) => JSON.parse(m[1]));
+    assert.deepStrictEqual(turns.map((t) => `${t.stage}:${t.speaker}`), [
+      'critique:Antigravity', 'critique:Codex', 'rebuttal:Antigravity', 'rebuttal:Codex',
+      'conclusion:Antigravity', 'conclusion:Codex', 'synthesis:Claude',
+    ]);
+    assert.match(turns[6].text, /Chọn cơ sở dữ liệu/);
+    assert.match(body, /event: done/);
+  } finally {
+    server.close();
+  }
+});

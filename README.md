@@ -13,6 +13,12 @@ The script runs on your PC and drives each AI through its own command-line tool 
 
 > Zalo's bot platform does not reliably let bots join groups or read each other's messages, so one bot speaks for the whole council. If your bot can be added to a group, the council works there too.
 
+## Dùng ngay, không cần Zalo / Use it now, no Zalo bot needed
+
+Double-click **`AI Council.cmd`** (or run `npm run web`). A chat page opens at <http://localhost:3939>, only on your PC. Type your problem and every turn appears, ending with Claude's final result. You only need steps 1 and 2 below.
+
+Prefer the terminal? Run `npm run chat`.
+
 ---
 
 ## Cài đặt trên Windows / Setup on Windows
@@ -58,9 +64,11 @@ Message the bot on Zalo. The first time, it replies with your Zalo id. Put that 
 
 Commands in Zalo: `/help`, `/status`.
 
-## Without Zalo / Chạy không cần Zalo
+## Other commands / Lệnh khác
 
 ```bat
+npm run web    :: local chat page
+npm run chat   :: interactive terminal
 npm run ask -- "Should we move our app from Firebase to Supabase?"
 npm run demo   :: runs the flow with stand-in agents, no AI calls
 npm test

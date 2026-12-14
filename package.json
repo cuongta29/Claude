@@ -4,8 +4,12 @@
   "description": "Zalo bot where Antigravity and Codex debate your problem and Claude, as chair, synthesizes the result.",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
+    "web": "node src/web.js",
+    "chat": "node src/chat.js",
     "start": "node src/bot.js",
     "ask": "node src/ask.js",
     "doctor": "node src/doctor.js",
