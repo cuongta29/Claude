@@ -1,0 +1,15 @@
+{
+  "name": "ai-council-zalo",
+  "version": "0.1.0",
+  "description": "Zalo bot where Antigravity and Codex debate your problem and Claude, as chair, synthesizes the result.",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/bot.js",
+    "ask": "node src/ask.js",
+    "doctor": "node src/doctor.js",
+    "demo": "node -e \"process.env.COUNCIL_MOCK='1'; process.argv[2]='Demo problem'; require('./src/ask.js')\"",
+    "test": "node --test test/*.test.js"
+  }
+}
