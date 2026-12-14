@@ -22,7 +22,16 @@ The script runs on your PC and drives each AI through its own command-line tool 
 5. **Allow yourself:** in the group send `/council hello`. The bot replies with your Telegram id. Put it in `"telegram": { "allowFrom": ["123456789"] }`, close the bot window and start it again.
 6. **Use it:** just send your problem in the group. Every message from you starts a debate and all seven turns are posted there. Messages from other people are ignored. (`/council <problem>`, `@YourBot <problem>` and replies to the bot also work, even with privacy mode on. Set `"requireCommand": true` under `"telegram"` to react only to those.)
 
-**Start with Windows / Tự chạy cùng Windows:** double-click **`install-autostart.cmd`** once. The bot then starts minimized every time you sign in, and restarts by itself if it stops. `uninstall-autostart.cmd` turns this off. Don't run `AI Council Telegram.cmd` at the same time, because two copies of one bot conflict.
+**Start with Windows, hidden / Tự chạy ngầm cùng Windows:** double-click **`install-autostart.cmd`** once. The bot then runs in the background every time you sign in, with no window or taskbar button, and restarts by itself if it stops.
+
+| To… | Double-click |
+|---|---|
+| start it now in the background | `start-bot.cmd` |
+| see what it's doing | `show-log.cmd` (log is in `logs\telegram.log`) |
+| stop it | `stop-bot.cmd` |
+| turn auto-start off | `uninstall-autostart.cmd` |
+
+Don't also run `AI Council Telegram.cmd` while it runs in the background, because two copies of one bot conflict.
 
 **Optional, one bot per AI:** to make Antigravity, Codex and Claude post under their own names, create three more bots with @BotFather (`/newbot`), put their tokens in `"speakerTokens"`, and add those bots to the group too. The main bot still listens for `/council`.
 
